@@ -98,7 +98,11 @@
     for(const g of task.querySelectorAll('.media-wrapper')){
       active(g,g.dataset.activeView);
       const v=g.querySelector('video');
-      if(v)viewObserver.observe(v);
+      if(v){
+        v.defaultPlaybackRate=2;
+        v.playbackRate=v.defaultPlaybackRate;
+        viewObserver.observe(v);
+      }
     }
     for(const b of task.querySelectorAll('[data-select]')){
       b.title=b.getAttribute('aria-label');

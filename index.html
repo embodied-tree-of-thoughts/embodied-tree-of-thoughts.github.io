@@ -23,13 +23,43 @@
             color: #333;
         }
 
-        h1 { text-align: center; margin-bottom: 0.3em; }
+        h1 { text-align: center; margin-bottom: 0; line-height: 1.24; }
+        .publication-title span { display: block; text-wrap: balance; }
+
+        .venue {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            margin: 18px auto;
+            font: 700 clamp(16px, 2.3vw, 21px)/1.35 'Noto Sans', Arial, sans-serif;
+            text-align: center;
+        }
+        .venue::before, .venue::after {
+            content: "";
+            width: 64px;
+            height: 1px;
+            background: #b5cddd;
+        }
+        .venue a {
+            color: #075c91;
+            text-decoration: none;
+            text-underline-offset: .2em;
+            text-wrap: balance;
+        }
+        .venue a:hover, .venue a:focus-visible { text-decoration: underline; }
+        .venue span { white-space: nowrap; }
+        @media (max-width: 760px) {
+            .venue { margin: 14px auto; }
+            .venue::before, .venue::after { display: none; }
+            .venue span { display: block; }
+        }
 
         .authors {
             text-align: center;
             font-size: 1em;
             margin-bottom: 1em;
-            white-space: pre-line;
+            text-wrap: balance;
         }
 
         .abstract {
@@ -87,7 +117,7 @@
         }
         .authors span { white-space: nowrap; }
         .authors a { color:#226590; text-underline-offset:3px; }
-        .authors small { line-height:1.4; }
+        .authors small { display: block; line-height: 1.55; margin-top: 5px; }
     </style>
     <link rel="stylesheet" href="tree.css">
 
@@ -95,29 +125,30 @@
 
 <body>
     <h1 class="title publication-title">
-        <span style="font-size: 2.5rem;">Embodied Tree of Thoughts:</span><br>
+        <span style="font-size: 2.5rem;">Embodied Tree of Thoughts:</span>
         <span style="font-size: 2.5rem;">Deliberate Manipulation Planning with Embodied World Model</span>
     </h1>
-    <br>
+    <p class="venue">
+        <a href="https://doi.org/10.1109/LRA.2026.3716133" title="Vol. 11, No. 9, pp. 10807–10814, September 2026">IEEE Robotics and Automation Letters <span>(RA-L) &middot; 2026</span></a>
+    </p>
     <div class="authors">
         <span>Wenjiang Xu<sup>1,∗</sup></span>, <span>Mingkang Zhang<sup>2,∗</sup></span>, <span>Cindy Wang<sup>2</sup></span>, <span>Rui Fang<sup>2</sup></span>, <span>Lusong Li<sup>3</sup></span>, <span>Jing Xu<sup>2</sup></span>, <span>Jiayuan Gu<sup>4</sup></span>, <span>Zecui Zeng<sup>3,†</sup></span>, <span>Rui Chen<sup>2,†</sup></span>
-        <small><sup>1</sup> Institute of Automation, Chinese Academy of Sciences, and School of Artificial Intelligence, University of Chinese Academy of Sciences
-        <sup>2</sup> Tsinghua University &nbsp; <sup>3</sup> JD Explore Academy &nbsp; <sup>4</sup> ShanghaiTech University</small>
+        <small><sup>1</sup> Institute of Automation, Chinese Academy of Sciences, and School of Artificial Intelligence, University of Chinese Academy of Sciences<br>
+        <span><sup>2</sup> Tsinghua University</span> &nbsp; <span><sup>3</sup> JD Explore Academy</span> &nbsp; <span><sup>4</sup> ShanghaiTech University</span></small>
         <small><sup>∗</sup> Equal contribution &nbsp; <sup>†</sup> Corresponding authors</small>
-        <small><a href="https://doi.org/10.1109/LRA.2026.3716133">IEEE Robotics and Automation Letters, 11(9), 10807–10814, 2026</a></small>
     </div>
 
     <div style="text-align: center; margin: 20px 0;">
         <span class="link-block">
-            <a target="_blank" href="https://embodied-tree-of-thoughts.github.io/" title="Project Website">
-                <span class="icon"><i class="fas fa-globe"></i></span>
-                <span>Project Website</span>
+            <a target="_blank" rel="noopener" href="https://ieeexplore.ieee.org/document/11617299/" title="Published paper on IEEE Xplore">
+                <span class="icon"><i class="fas fa-book-open"></i></span>
+                <span>IEEE Xplore</span>
             </a>
         </span>
         <span class="link-block">
             <a target="_blank" href="https://arxiv.org/abs/2512.08188" title="ArXiv Paper">
                 <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                <span>ArXiv</span>
+                <span>arXiv</span>
             </a>
         </span>
         <span class="link-block">
@@ -1491,7 +1522,7 @@
     </div>
   </div>
 </div>
-<script src="tree.js"></script>
+<script src="tree.js?v=2"></script>
 <section id="citation" style="margin-top: 40px;">
     <h3>Citation</h3>
     <pre style="
