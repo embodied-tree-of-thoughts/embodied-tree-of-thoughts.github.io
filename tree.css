@@ -1,0 +1,88 @@
+/* The layout of each plan follows the published task sequence. */
+.img-block img,.video-container video{height:auto}
+.link-block a{margin-bottom:6px}
+.task-tree-container{
+ --ink:#2b4156; --soft:#eef3f7; --border:#c9d4dd; --edge:#415d76;
+ position:relative;margin:56px auto;padding:23px 18px 10px;border:2px dashed var(--border);display:flex;flex-direction:column;
+ border-radius:20px;color:var(--ink);background:#fff;font-family:'Noto Sans',Arial,sans-serif;
+}
+.task-tree-container *{box-sizing:border-box}
+.task-tree-container [hidden]{display:none!important}
+.task-label{font:bold 18px/1.3 Arial,sans-serif;position:absolute;right:22px;top:23px}
+.task-header-group{order:-1;text-align:center;margin:0 auto 13px;max-width:calc(100% - 228px);min-height:30px}
+.task-instruction{font-size:16px;font-weight:600;line-height:1.45;text-wrap:balance}
+.task-instruction i{margin-right:3px}
+.control-btn-container{position:sticky;top:0;z-index:8;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px;border-block:1px solid #e4eaf0}
+.next-action-group,.global-view-controls,.global-view-item,.next-step-btn,.view-btn,.status-badge,.branch-tag{display:flex;align-items:center;justify-content:center}
+.next-action-group{gap:10px}
+.next-action-label{font-size:14px;line-height:1.4;font-weight:700;white-space:nowrap}
+.step-count{font-size:12px;font-weight:500;color:#5e758a;font-variant-numeric:tabular-nums}
+.next-step-btn,.view-btn{padding:0;cursor:pointer;transition:background-color .17s,box-shadow .17s,transform .17s;border:0;flex:none}
+.next-step-btn{background:#293f53;color:white;width:42px;height:42px;border-radius:50%;box-shadow:0 3px 7px #213c5126}
+.next-step-btn:hover{background:#385974;transform:translateY(-1px)}
+.next-step-btn:active,.view-btn:active{transform:scale(.94)}
+.task-tree-container button:focus-visible{outline:3px solid #377aaf;outline-offset:3px}
+.global-view-controls{gap:8px}
+.global-view-item{position:relative;cursor:pointer}
+.global-view-label{position:absolute;left:30px;right:7px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:12px;font-weight:600;white-space:nowrap}
+.view-btn{color:var(--tone);background:white;box-shadow:inset 0 0 0 1px #cbd7df;border-radius:7px;width:28px;height:28px}
+.global-view-item .view-btn{width:109px;height:34px;justify-content:flex-start;padding-left:10px}
+.btn-blue{--tone:#2175ad}
+.btn-yellow{--tone:#a25c05}
+.btn-dark{--tone:#374b61}
+.view-btn:hover{box-shadow:inset 0 0 0 1.5px var(--tone)}
+.view-btn.active{color:#fff;background:var(--tone);box-shadow:none}
+.view-btn.active+.global-view-label{color:#fff}
+.tree-scroll{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#c6d2dc #f3f6f7;overscroll-behavior-x:contain}
+.tree-map{position:relative;margin:auto;isolation:isolate;transition:height .3s ease}
+.tree-map>[data-node]{position:absolute;left:0;top:0;z-index:2}
+.tree-map .t-card{width:var(--card);padding:4px;background:white;border:2px solid #28a473;border-radius:12px;box-shadow:0 3px 8px #173b5412}
+.t-card.initial{border-color:#8595a2}
+.t-card.fail{border-color:#d9564c}
+.t-card.changed{border-color:#dc9333}
+.media-wrapper{position:relative;display:block}
+.media-wrapper video,.media-wrapper img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;border-radius:7px;background:#e9eff3;height:auto}
+.side-toolbar{position:absolute;left:calc(100% + 11px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:5px}
+.t-label{position:absolute;z-index:2;top:0;left:50%;transform:translate(-50%,-61%);width:max-content;max-width:109%;border:1px solid #cfdae3;background:#f2f6f8;color:#20384d;line-height:1.28;text-align:center;padding:3px 8px;font-size:12px;font-weight:600;border-radius:9px}
+.status-badge{position:absolute;bottom:9px;left:9px;background:#168557;color:white;width:23px;height:23px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.fail .status-badge{background:#cc4944}
+.branch-tag{border:1.5px solid #b57a18;background:#fff2c5;color:#724705;font-size:12px;line-height:1.45;font-weight:700;border-radius:8px;padding:6px 11px;gap:6px;white-space:nowrap}
+.task-tree-container svg.icon{width:15px;height:15px;display:inline-block;vertical-align:-2px;flex:none}
+.task-tree-container .next-step-btn svg.icon{width:18px;height:18px}
+.wires{position:absolute;inset:0;width:100%;overflow:visible;pointer-events:none;z-index:1}
+.wires path{fill:none;stroke:var(--edge);stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round}
+.wires .feedback{stroke:#8194a4;stroke-width:2.3;stroke-dasharray:5 6}
+.wires polygon{fill:var(--edge)}
+.wires .feedback+polygon{fill:#8194a4}
+.tree-map .arrive{animation:node-in .29s .16s ease-out backwards}
+.tree-map .feedback-tag{animation-delay:.42s}
+@keyframes node-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+[data-cols="4"] .t-label{font-size:11px;padding:3px 5px}
+[data-cols="4"] .side-toolbar .view-btn{width:23px;height:23px}
+[data-cols="4"] .side-toolbar svg.icon{width:13px;height:13px}
+.tree-map.compact .side-toolbar{position:static;flex-direction:row;justify-content:center;transform:none;gap:9px;margin-top:5px}
+.tree-map.compact .t-label{font-size:11px;max-width:106%;padding:3px 5px}
+.tree-map.compact .status-badge{bottom:auto;top:calc((var(--card) - 12px)*.5625 - 20px);width:18px;height:18px}
+.tree-map.compact .side-toolbar .view-btn{height:26px;width:31px}
+.tree-map.compact .status-badge svg{width:12px;height:12px}
+@media(max-width:700px){
+ body{padding:12px}
+ .publication-title span{font-size:clamp(21px,6vw,30px)!important;line-height:1.24}
+ .publication-title{line-height:1.08}
+ .abstract{font-size:1rem;padding:14px;text-align:left}
+ .authors{font-size:14px}
+ .link-block a{font-size:13px;padding:7px;margin:3px 1px}
+ .task-tree-container{margin:35px auto;padding:14px 6px 8px}
+ .task-label{order:-2;position:static;text-align:center;font-size:16px;margin-bottom:6px}
+ .task-header-group{max-width:98%;margin-bottom:9px;min-height:0}
+ .task-instruction{font-size:14px}
+ .control-btn-container{gap:3px;padding:7px 1px}
+ .global-view-controls{gap:4px}
+ .global-view-item .view-btn{width:37px;height:34px;justify-content:center;padding:0}
+ .global-view-label{display:none}
+ .next-step-btn{width:35px;height:35px}
+ .next-action-group{gap:6px}
+ .next-action-label{font-size:12px}
+ .step-count{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.task-tree-container *{transition:none!important;animation:none!important}}

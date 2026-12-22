@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Embodied Tree of Thoughts</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Google+Sans |Noto+Sans|Castoro">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css ">
+    <link rel="canonical" href="https://embodied-tree-of-thoughts.github.io/">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Sans:400,500,600,700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     
     <style>
         /* ========================================= */
@@ -84,747 +85,31 @@
             border-radius: 12px;
             box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
         }
-
-        /* ========================================= */
-        /* 2. 树状结构样式 (Tree Visualization)      */
-        /* ========================================= */
-        
-        .task-tree-container {
-            border: 4px dashed #bdc3c7;
-            border-radius: 20px;
-            padding: 50px 20px;
-            margin: 60px auto;
-            position: relative; /* 确保任务标签可以相对于此容器定位 */
-            background: white;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            max-width: 850px; 
-            overflow: visible; 
-        }
-
-        /* 任务标签 - 右上角定位 */
-        .task-label {
-            font-family: 'Google Sans', sans-serif;
-            font-size: 24px;
-            font-weight: bold;
-            color: #2c3e50;
-            position: absolute;
-            top: 15px;
-            right: 20px;
-            z-index: 25;
-        }
-
-        /* 任务指令框 - 居中在顶部 */
-        .task-header-group {
-            position: relative; /* 改为相对定位 */
-            text-align: center;
-            margin-bottom: 25px;
-            z-index: 20;
-            width: 100%;
-        }
-        
-        .task-instruction {
-            background: #f1f3f4;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 1.1em;
-            color: #555;
-            margin-top: 10px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 500;
-            justify-content: center;
-        }
-
-        /* --- 卡片组件 --- */
-        .t-card {
-            background: white;
-            border: 3px solid #27ae60; /* 改为绿色 */
-            border-radius: 12px;
-            padding: 5px;
-            width: 220px; 
-            position: relative;
-            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
-            z-index: 10;
-        }
-        
-        .t-card img, .t-card video {
-            width: 100%;
-            height: auto;
-            display: block;
-            border-radius: 8px;
-            background: #000;
-        }
-
-        .t-label {
-            position: absolute;
-            top: -14px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #ecf0f1;
-            padding: 2px 12px;
-            font-size: 12px;
-            border-radius: 12px;
-            border: 1px solid #bdc3c7;
-            font-weight: 700;
-            white-space: nowrap;
-            color: #2c3e50;
-            z-index: 15;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .t-card.fail { border-color: #e74c3c; }
-        .t-card.success { border-color: #27ae60; }
-        .t-card.initial { border-color: #7f8c8d; }
-        .status-badge {
-            position: absolute;
-            bottom: 10px;
-            left: 10px;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 14px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        }
-        .fail .status-badge { background: #e74c3c; }
-        .success .status-badge { background: #27ae60; }
-
-        /* --- 结构与连线 (Layout & Lines) --- */
-        
-        /* 根节点/中间堆叠节点区域 */
-        .root-wrapper, .node-stack {
-            position: relative;
-            margin-bottom: 35px; 
-            display: flex;
-            justify-content: center;
-        }
-        
-        /* 竖线 (连接到下方) */
-        .root-line {
-            position: absolute;
-            bottom: -37px; 
-            left: 50%;
-            width: 4px;
-            height: 37px; 
-            background: #2c3e50;
-            transform: translateX(-2px);
-            z-index: 1;
-        }
-
-        .branches-container {
-            display: flex;
-            justify-content: center;
-            gap: 100px;
-            position: relative;
-            padding-top: 0;
-        }
-
-        /* 横梁 (The Bridge) */
-        .connector-bridge {
-            position: absolute;
-            top: 0; 
-            left: 20%;
-            transform: translateX(-100%);
-            width: 324px;
-            height: 20px;
-            border-top: 4px solid #2c3e50;
-            display: flex;
-            justify-content: space-between;
-            z-index: 2;
-        }
-
-        .connector-bridge::before, .connector-bridge::after {
-            content: '';
-            width: 4px;
-            height: 24px;
-            background: #2c3e50;
-            position: relative;
-            top: -4px;
-        }
-
-        .branch-col {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-            width: 220px; 
-        }
-
-        .arrow-top-gap {
-            margin-top: 15px;
-            margin-bottom: 5px;
-        }
-        
-        .new-branch-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: -4px;
-            z-index: 12;
-        }
-
-        .line-segment {
-            width: 4px;
-            height: 20px;
-            background: #2c3e50;
-        }
-
-        .branch-tag {
-            background: #ffeaa7;
-            padding: 5px 12px;
-            border: 2px solid #2c3e50;
-            font-weight: bold;
-            font-size: 12px;
-            border-radius: 6px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-
-        .css-arrow-down {
-            width: 0; 
-            height: 0; 
-            border-left: 7px solid transparent;
-            border-right: 7px solid transparent;
-            border-top: 10px solid #2c3e50;
-            margin-bottom: 5px;
-        }
-
-        .step-arrow-icon {
-            color: #2c3e50;
-            font-size: 20px;
-            margin: 10px 0;
-            opacity: 0.8;
-        }
-
-        .dashed-svg-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none; 
-            z-index: 1;
-            overflow: visible; 
-        }
-
-        @media (max-width: 650px) {
-            .branches-container {
-                flex-direction: column;
-                gap: 50px;
-            }
-            .connector-bridge, .root-line, .dashed-svg-container, .line-segment {
-                display: none; 
-            }
-            .arrow-top-gap { margin-top: 0; }
-            /* 调整 control-btn-container 在小屏幕上的位置 */
-            .control-btn-container {
-                left: 10px;
-                right: auto;
-                top: 10px;
-                align-items: flex-start; /* 左对齐 */
-            }
-        }
-
-        /* ========================================= */
-        /* 3. 视频侧边切换按钮样式 (Side Toolbar)      */
-        /* ========================================= */
-        
-        .media-wrapper {
-            position: relative;
-            width: 100%;
-            display: flex; 
-            align-items: center; 
-        }
-        
-        .side-toolbar {
-            position: absolute;
-            right: -40px; 
-            top: 50%;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            gap: 8px; 
-            z-index: 20;
-        }
-        
-        .view-btn {
-            width: 28px;
-            height: 28px;
-            background: #fff;
-            border: 2px solid #ccc;
-            border-radius: 6px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            transition: all 0.2s ease;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .view-btn:hover { transform: scale(1.1); }
-        
-        .view-btn.active {
-            background-color: #f0f0f0;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .btn-blue { border-color: #3498db; color: #3498db; }
-        .btn-blue:hover, .btn-blue.active { background: #3498db; color: white; }
-        
-        .btn-yellow { border-color: #f1c40f; color: #f1c40f; }
-        .btn-yellow:hover, .btn-yellow.active { background: #f1c40f; color: white; }
-        
-        .btn-dark { border-color: #34495e; color: #34495e; }
-        .btn-dark:hover, .btn-dark.active { background: #34495e; color: white; }
-
-        /* ========================================= */
-        /* 4. 逐步显示动画与控制按钮 (Step Reveal)      */
-        /* ========================================= */
-        
-        .step-hidden {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.6s ease; 
-            pointer-events: none;      
-        }
-        
-        .step-visible {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-        
-        /* 总体控制按钮容器 */
-        .control-btn-container {
-            position: absolute;
-            left: 20px;     
-            top: 20px;       
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start; /* 左对齐所有子元素 */
-        }
-
-        /* 步进按钮及其标签容器 */
-        .next-action-group {
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px; /* 与下方全局按钮的间距 */
-        }
-        
-        .next-step-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background-color: #2c3e50;
-            color: white;
-            border: none;
-            font-size: 18px; 
-            cursor: pointer;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding-left: 5px; 
-            margin-right: 15px; /* 与文字的间距 */
-        }
-        
-        .next-step-btn:hover {
-            background-color: #34495e;
-            transform: scale(1.1);
-        }
-        
-        .next-step-btn:active {
-            transform: scale(0.95);
-        }
-
-        .next-action-label {
-            font-size: 1.1em;
-            font-weight: bold;
-            color: #2c3e50;
-            white-space: nowrap;
-        }
-
-        /* 全局切换按钮组 */
-        .global-view-controls {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .global-view-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .global-view-label {
-            font-size: 0.9em;
-            color: #555;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-/* ========================================= */
-        /* 针对 Task 7 的 0.7倍缩放样式重写            */
-        /* ========================================= */
-        
-        /* 1. 容器与列宽 */
-        #task7 .t-card {
-            width: 154px; 
-            border-width: 2px;
-            padding: 3px;
-        }
-        
-        #task7 .branch-col {
-            width: 154px; 
-        }
-        
-        /* --- 修改点 1: 增加主列间距，使最右侧大组向右移 --- */
-        #task7 .branches-container {
-            gap: 95px !important; /* 原60px -> 110px (增加约30pt/40px) */
-            align-items: flex-start;
-        }
-
-        /* 2. 字体与标签 (保持不变) */
-        #task7 .t-label {
-            font-size: 9px;       
-            padding: 1px 8px;
-            top: -11px;
-            border-radius: 8px;
-        }
-
-        #task7 .task-instruction {
-            font-size: 0.8rem;
-            padding: 5px 12px;
-        }
-        
-        #task7 .task-label {
-            font-size: 18px; 
-        }
-
-        /* 3. 按钮与图标 (保持不变) */
-        #task7 .view-btn {
-            width: 20px;       
-            height: 20px;
-            font-size: 9px;
-            border-radius: 4px;
-            border-width: 1.5px;
-        }
-        
-        #task7 .side-toolbar {
-            right: -28px;      
-            gap: 4px;
-        }
-        
-        #task7 .status-badge {
-            width: 20px;
-            height: 20px;
-            font-size: 10px;
-            bottom: 5px;
-            left: 5px;
-        }
-
-        #task7 .step-arrow-icon {
-            font-size: 14px;
-            margin: 6px 0;
-        }
-
-        /* 4. 线条与箭头 (保持不变) */
-        #task7 .line-segment {
-            width: 3px;
-        }
-        
-        #task7 .css-arrow-down {
-            border-left-width: 5px;
-            border-right-width: 5px;
-            border-top-width: 7px;
-            margin-bottom: 3px;
-        }
-
-        #task7 .branch-tag {
-            font-size: 9px;
-            padding: 3px 8px;
-            border-width: 1.5px;
-        }
-        
-        #task7 .next-step-btn {
-            width: 35px;       
-            height: 35px;
-            font-size: 14px;
-        }
-        
-        #task7 .next-action-label, 
-        #task7 .global-view-label {
-            font-size: 0.8em;
-        }
-        
-        #task7 .global-view-controls .view-btn {
-            width: 20px;
-            height: 20px;
-            font-size: 9px;
-        }
-
-        /* 5. 初始状态图片容器调整 */
-        #task7 .root-wrapper .t-card {
-             width: 154px;
-        }
-        #task7 .root-wrapper .root-line {
-            height: 25px; 
-            bottom: -25px;
-        }
-
-        /* ========================================= */
-        /* Task 7 特有样式修正 (嵌套结构)              */
-        /* ========================================= */
-        
-        /* 左侧大组容器 */
-        #task7 .left-group-col {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        /* --- 修改点 2: 增加子列间距 --- */
-        /* Step 3 下方的三叉容器 */
-        #task7 .sub-branches-row {
-            display: flex;
-            gap: 50px; /* 原10px -> 50px (左右各推开约30pt) */
-            position: relative;
-            padding-top: 20px; 
-        }
-        
-        /* Step 3 下方的连接横梁 */
-        #task7 .sub-bridge {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 70%; 
-            height: 40px;
-            border-top: 3px solid #2c3e50;
-            z-index: 1;
-        }
-        
-        /* 连接横梁的三个向下短竖线 */
-        #task7 .sub-bridge::before,
-        #task7 .sub-bridge::after {
-            content: '';
-            position: absolute;
-            top: -3px;
-            width: 3px;
-            height: 23px;
-            background: #2c3e50;
-        }
-        #task7 .sub-bridge::before { left: 0; }
-        #task7 .sub-bridge::after { right: 0; }
-        
-        /* --- 修改点 3: 加长中间的连接线以适应下移 --- */
-        /* 中间的竖线 */
-        #task7 .sub-bridge .mid-line {
-            position: absolute;
-            left: 50%;
-            top: -3px;
-            width: 3px;
-            height: 158px; /* 原23px + 135px (100pt下移量) */
-            background: #2c3e50;
-            transform: translateX(-50%);
-        }
-
-        /* 顶部主横梁 (连接左大组和右大组) */
-        #task7 .main-bridge {
-            position: absolute;
-            top: 0;
-            left: 25%; 
-            width: 50%;
-            height: 20px;
-            border-top: 4px solid #2c3e50;
-            display: flex;
-            justify-content: space-between;
-            z-index: 2;
-        }
-        #task7 .main-bridge::before, 
-        #task7 .main-bridge::after {
-            content: '';
-            width: 4px;
-            height: 20px;
-            background: #2c3e50;
-            position: relative;
-            top: -4px;
-        }
-
-                /* ========================================= */
-        /* 5. 分裂式连接线 (Split Bridge) - 新增样式   */
-        /* ========================================= */
-
-        /* 这是一个容器，位置和原来的 connector-bridge 一样，但不画线，只负责布局 */
-        .bridge-split-wrapper {
-            position: absolute;
-            top: 0;
-            /* 默认位置逻辑，需根据各 Task 的具体布局微调，通常如下 */
-            left: 50%;
-            transform: translateX(-50%);
-            width: 324px; /* 与原 connector-bridge 宽度一致 */
-            height: 20px;
-            display: flex;
-            justify-content: space-between;
-            z-index: 2;
-            pointer-events: none;
-        }
-
-        /* 左右两半的线条 */
-        .bridge-half {
-            width: 50%; /* 各占一半 */
-            height: 20px;
-            border-top: 4px solid #2c3e50; /* 横线 */
-            position: relative;
-            box-sizing: border-box;
-        }
-
-        /* 左半边：左侧有竖线 */
-        .bridge-half.left::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: -4px; /* 向上延伸 */
-            width: 4px;
-            height: 24px;
-            background: #2c3e50;
-        }
-
-        /* 右半边：右侧有竖线 */
-        .bridge-half.right::after {
-            content: '';
-            position: absolute;
-            right: 0;
-            top: -4px;
-            width: 4px;
-            height: 24px;
-            background: #2c3e50;
-        }
-
-        /* 针对 Task 2 的宽度调整 (Task 2 较窄) */
-        #task2 .bridge-split-wrapper {
-            width: 250px; /* 根据卡片间距估算 */
-        }
-
-        /* 针对 Task 5 的特殊样式 */
-        #task5 .bridge-split-wrapper {
-            width: 380px; /* 间距较大 */
-        }
-        /* Task 5 下层的小桥 (Pick pen -> holders) */
-        #task5 .small-bridge-wrapper {
-            position: relative;
-            width: 260px; /* 覆盖两个 holder 的宽度 */
-            height: 20px;
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 5px; /* 替代原来的箭头边距 */
-        }
-
-        /* ========================================= */
-        /* 6. Task 7 定制样式 (Advanced Custom)       */
-        /* ========================================= */
-
-        /* Task 7 初始状态的主桥 */
-        #task7 .main-bridge-split {
-            position: absolute;
-            top: 0;
-            left: 25%;
-            width: 50%;
-            display: flex;
-            justify-content: space-between;
-            z-index: 2;
-        }
-
-        /* Task 7 下层桥 (Sub bridge) 下移 */
-        #task7 .sub-bridge-custom {
-            position: absolute;
-            top: 25px; /* (3)下方的横线下移一点 */
-            left: 50%;
-            transform: translateX(-50%);
-            width: 70%;
-            height: 20px; /* 不需要太高，中间的线由 SVG 或伪元素画 */
-            display: flex;
-            justify-content: space-between;
-            z-index: 1;
-        }
-
-        /* Task 7 SVG 连线容器 (用于 9->New 和 5->New) */
-        #task7 .custom-lines-svg {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 99; /* 确保在最上层 */
-            overflow: visible;
-        }
-
-        /* 动画类：用于 SVG path 的显隐 */
-        .path-hidden {
-            opacity: 0;
-            stroke-dasharray: 1000;
-            stroke-dashoffset: 1000;
-            transition: opacity 0.3s, stroke-dashoffset 2s ease-in-out;
-        }
-        .path-visible {
-            opacity: 1;
-            stroke-dashoffset: 0;
-        }
-        /* 动态连线 SVG 的容器样式 */
-        .dynamic-lines-svg {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none; /* 确保鼠标可以穿透连线点击下方的视频 */
-            z-index: 5; /* 在连线桥之上，但在卡片之下 */
-            overflow: visible;
-        }
-        
-        /* 连线路径样式 */
-        .connection-path {
-            fill: none;
-            stroke: #7f8c8d;
-            stroke-width: 3;
-            stroke-dasharray: 8, 5; /* 虚线效果 */
-            stroke-linejoin: round;
-            opacity: 0; /* 初始隐藏，由 JS 控制显示 */
-            transition: opacity 0.5s ease;
-        }
-        
-        /* 当父级移除 step-hidden 类时，显示路径 */
-        .step-visible .connection-path {
-            opacity: 1;
-        }
+        .authors span { white-space: nowrap; }
+        .authors a { color:#226590; text-underline-offset:3px; }
+        .authors small { line-height:1.4; }
     </style>
+    <link rel="stylesheet" href="tree.css">
+
 </head>
 
 <body>
     <h1 class="title publication-title">
         <span style="font-size: 2.5rem;">Embodied Tree of Thoughts:</span><br>
-        <span style="font-size: 2.5rem;">Deliberate Robot Manipulation Planning with World Models</span>
+        <span style="font-size: 2.5rem;">Deliberate Manipulation Planning with Embodied World Model</span>
     </h1>
     <br>
     <div class="authors">
-        Wenjiang Xu<sup>1,5</sup>, Jiayu Wang<sup>2</sup>, Rui Fang<sup>2</sup>, Mingkang Zhang<sup>2</sup>, Lusong Li<sup>3</sup>, Jiayuan Gu<sup>4</sup>, Zecui Zeng<sup>3†</sup>, Rui Chen<sup>2†</sup>
-        <sup>1</sup> University of Chinese Academy of Sciences (UCAS); <sup>2</sup> Tsinghua University; <sup>3</sup> JD Explore Academy; <sup>4</sup>
-        ShanghaiTech University; <sup>5</sup> Nanjing University
-        <small>† Corresponding author </small>
+        <span>Wenjiang Xu<sup>1,∗</sup></span>, <span>Mingkang Zhang<sup>2,∗</sup></span>, <span>Cindy Wang<sup>2</sup></span>, <span>Rui Fang<sup>2</sup></span>, <span>Lusong Li<sup>3</sup></span>, <span>Jing Xu<sup>2</sup></span>, <span>Jiayuan Gu<sup>4</sup></span>, <span>Zecui Zeng<sup>3,†</sup></span>, <span>Rui Chen<sup>2,†</sup></span>
+        <small><sup>1</sup> Institute of Automation, Chinese Academy of Sciences, and School of Artificial Intelligence, University of Chinese Academy of Sciences
+        <sup>2</sup> Tsinghua University &nbsp; <sup>3</sup> JD Explore Academy &nbsp; <sup>4</sup> ShanghaiTech University</small>
+        <small><sup>∗</sup> Equal contribution &nbsp; <sup>†</sup> Corresponding authors</small>
+        <small><a href="https://doi.org/10.1109/LRA.2026.3716133">IEEE Robotics and Automation Letters, 11(9), 10807–10814, 2026</a></small>
     </div>
 
     <div style="text-align: center; margin: 20px 0;">
         <span class="link-block">
-            <a target="_blank" href="https://embodied-tree-of-thoughts.github.io/ " title="Project Website">
+            <a target="_blank" href="https://embodied-tree-of-thoughts.github.io/" title="Project Website">
                 <span class="icon"><i class="fas fa-globe"></i></span>
                 <span>Project Website</span>
             </a>
@@ -836,7 +121,7 @@
             </a>
         </span>
         <span class="link-block">
-            <a target="_blank" href="https://github.com/HEA1OR/Embodied-Tree-of-Thoughts/tree/main " title="Code Repository">
+            <a target="_blank" href="https://github.com/HEA1OR/Embodied-Tree-of-Thoughts/tree/main" title="Code Repository">
                 <span class="icon"><i class="fab fa-github"></i></span>
                 <span>Code</span>
             </a>
@@ -844,7 +129,7 @@
     </div>
 
     <div class="video-container">
-        <video controls autoplay muted loop>
+        <video controls autoplay muted loop playsinline width="1280" height="720">
             <source src="static/teaser.mp4" type="video/mp4">
             Your browser does not support the video tag.
         </video>
@@ -868,7 +153,7 @@
     </div>
 
     <div class="img-block">
-        <img src="static/etot.png" alt="Framework of the Embodied Tree of Thoughts">
+        <img loading="lazy" decoding="async" width="7887" height="3764" src="static/etot.png" alt="Framework of the Embodied Tree of Thoughts">
     </div>
 
     <p style="text-align: justify; padding: 0 20px; max-width: 900px; margin: 0 auto;">
@@ -880,1620 +165,1333 @@
         closed-loop manner with visual feedback and re-planning.
     </p>
 
-    <div class="task-tree-container" id="task1" data-current-step="0" data-max-steps="4">
-        <!-- 任务标签移到虚线框内部的右上角 -->
-        <div class="task-label">Task 1</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
-
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')">
-                        <i class="fas fa-globe"></i>
-                    </button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')">
-                        <i class="fas fa-camera"></i>
-                    </button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')">
-                        <i class="fas fa-user"></i>
-                    </button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+<div class="task-tree-container" id="task1" data-current-step="0" data-max-steps="4" data-cols="2">
+  <div class="task-label">Task 1</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="task1-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Open the door of the microwave oven
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="task1-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s1.png" data-view-tr="static/tr1.png" data-view-r="static/r1.png">
+          <img src="static/s1.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <img src="static/s1.png" alt="Initial State">
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 'static/s1.png', null, 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'static/tr1.png', null, 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'static/r1.png', null, 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card fail" data-step="1" data-id="step1_1" data-node="1" hidden="">
+        <span class="t-label">Open the door</span>
+        <div class="media-wrapper" data-view-s="static/s121.mp4" data-view-tr="static/tr121.mp4" data-view-r="static/r121.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-
-        <div class="branches-container">
-            <svg class="dashed-svg-container step-hidden" data-step="1" data-delay="300" viewBox="0 0 540 400" preserveAspectRatio="xMidYMin meet">
-                <defs>
-                    <marker id="arrowhead1" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                        <polygon points="0 0, 10 3.5, 0 7" fill="#7f8c8d" />
-                    </marker>
-                </defs>
-                <path d="M 110 185 L 110 230 L 270 230 L 270 32 L 375 32" 
-                      stroke="#7f8c8d" stroke-width="3" stroke-dasharray="8,5" fill="none" stroke-linejoin="round"
-                      marker-end="url(#arrowhead1)"/>
-            </svg>
-        
-            <div class="bridge-split-wrapper" style="left: 20%; transform: translateX(0%);"> 
-                 <div class="bridge-half left step-hidden" data-step="1"></div>
-                <div class="bridge-half right step-hidden" data-step="1" data-delay="300"></div>
-            </div>
-        
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="1"></div>
-                <div class="t-card fail step-hidden" data-step="1" data-id="step1_1">
-                    <span class="t-label">Open the door</span>
-                    <div class="media-wrapper" data-view-s="static/s121.mp4" data-view-tr="static/tr121.mp4" data-view-r="static/r121.mp4" data-active-view="s">
-                        <video src="static/s121.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s121.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr121.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r121.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-
-            <div class="branch-col">
-                <div class="new-branch-group step-hidden" data-step="1" data-delay="300">
-                    <div class="line-segment"></div>
-                    <div class="branch-tag">New Branch</div>
-                    <div class="line-segment" style="height: 5px;"></div>
-                    <div class="css-arrow-down" style="margin-bottom: 5px;"></div>
-                </div>
-
-                <div class="t-card step-hidden" data-step="2" data-id="step1_2">
-                    <span class="t-label">Pick up the tennis</span>
-                    <div class="media-wrapper" data-view-s="static/s111.mp4" data-view-tr="static/tr111.mp4" data-view-r="static/r111.mp4" data-active-view="s">
-                        <video src="static/s111.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s111.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr111.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r111.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="3"><i class="fas fa-arrow-down"></i></div>
-                <div class="t-card step-hidden" data-step="3" data-id="step1_3">
-                    <span class="t-label">Put on the desk</span>
-                    <div class="media-wrapper" data-view-s="static/s112.mp4" data-view-tr="static/tr112.mp4" data-view-r="static/r112.mp4" data-active-view="s">
-                        <video src="static/s112.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s112.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr112.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r112.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="4"><i class="fas fa-arrow-down"></i></div>
-                <div class="t-card success step-hidden" data-step="4" data-id="step1_4">
-                    <span class="t-label">Open the door</span>
-                    <div class="media-wrapper" data-view-s="static/s113.mp4" data-view-tr="static/tr113.mp4" data-view-r="static/r113.mp4" data-active-view="s">
-                        <video src="static/s113.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s113.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr113.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r113.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
         </div>
+      </div>
+      <div class="t-card" data-step="2" data-id="step1_2" data-node="2" hidden="">
+        <span class="t-label">Pick up the tennis</span>
+        <div class="media-wrapper" data-view-s="static/s111.mp4" data-view-tr="static/tr111.mp4" data-view-r="static/r111.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="3" data-id="step1_3" data-node="3" hidden="">
+        <span class="t-label">Put on the desk</span>
+        <div class="media-wrapper" data-view-s="static/s112.mp4" data-view-tr="static/tr112.mp4" data-view-r="static/r112.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card success" data-step="4" data-id="step1_4" data-node="4" hidden="">
+        <span class="t-label">Open the door</span>
+        <div class="media-wrapper" data-view-s="static/s113.mp4" data-view-tr="static/tr113.mp4" data-view-r="static/r113.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
+      <div class="branch-tag" data-node="tag" hidden="" data-step="1">New Branch</div>
     </div>
+  </div>
+</div>
 
-    <div class="task-tree-container" id="task2" data-current-step="0" data-max-steps="3">
-        <!-- 任务标签移到虚线框内部的右上角 -->
-        <div class="task-label">Task 2</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
-
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')">
-                        <i class="fas fa-globe"></i>
-                    </button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')">
-                        <i class="fas fa-camera"></i>
-                    </button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')">
-                        <i class="fas fa-user"></i>
-                    </button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+<div class="task-tree-container" id="task2" data-current-step="0" data-max-steps="3" data-cols="2">
+  <div class="task-label">Task 2</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="task2-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Reorient the pen and drop it into a pen holder.
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="task2-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s2.png" data-view-tr="static/tr2.png" data-view-r="static/r2.png">
+          <img src="static/s2.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <img src="static/s2.png" alt="Initial State"> 
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 's2.png', 's2.mp4', 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'tr2.png', 'tr2.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'r2.png', 'r2.mp4', 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card" data-id="step2_1" data-node="1" data-step="1" hidden="">
+        <span class="t-label">Pick up the pen</span>
+        <div class="media-wrapper" data-view-s="static/s211.mp4" data-view-tr="static/tr211.mp4" data-view-r="static/r211.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-
-        <div class="node-stack step-hidden" data-step="1">
-            <div class="t-card" data-id="step2_1">
-                <span class="t-label">Pick up the pen</span>
-                 <div class="media-wrapper" data-view-s="static/s211.mp4" data-view-tr="static/tr211.mp4" data-view-r="static/r211.mp4" data-active-view="s">
-                    <video src="static/s211.mp4" autoplay loop muted playsinline></video>
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s211.mp4', 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr211.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r211.mp4", 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div> 
+      </div>
+      <div class="t-card fail" data-step="2" data-id="step2_2_fail" data-node="2" hidden="">
+        <span class="t-label">Put into holder 1</span>
+        <div class="media-wrapper" data-view-s="static/s212.mp4" data-view-tr="static/tr212.mp4" data-view-r="static/r212.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-
-        <div class="branches-container">
-    
-            <div class="bridge-split-wrapper">
-                <div class="bridge-half left step-hidden" data-step="2"></div>
-                <div class="bridge-half right step-hidden" data-step="3"></div>
-            </div>
-        
-            <div class="branch-col">
-                <div class="t-card fail step-hidden" data-step="2" data-id="step2_2_fail">
-                    <span class="t-label">Put into holder 1</span>
-                    <div class="media-wrapper" data-view-s="static/s212.mp4" data-view-tr="static/tr212.mp4" data-view-r="static/r212.mp4" data-active-view="s">
-                        <video src="static/s212.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s212.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr212.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r212.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-
-            <div class="branch-col">
-                <div class="t-card success step-hidden" data-step="3" data-id="step2_3_success">
-                    <span class="t-label">Put into holder 2</span>
-                    <div class="media-wrapper" data-view-s="static/s222.mp4" data-view-tr="static/tr222.mp4" data-view-r="static/r222.mp4" data-active-view="s">
-                        <video src="static/s222.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s222.mp4", 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr222.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r222.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
         </div>
+      </div>
+      <div class="t-card success" data-step="3" data-id="step2_3_success" data-node="3" hidden="">
+        <span class="t-label">Put into holder 2</span>
+        <div class="media-wrapper" data-view-s="static/s222.mp4" data-view-tr="static/tr222.mp4" data-view-r="static/r222.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
     </div>
-    <!-- Task 3 -->
-    <div class="task-tree-container" id="task3" data-current-step="0" data-max-steps="2">
-        <div class="task-label">Task 3</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
+  </div>
+</div>
 
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')">
-                        <i class="fas fa-globe"></i>
-                    </button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')">
-                        <i class="fas fa-camera"></i>
-                    </button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')">
-                        <i class="fas fa-user"></i>
-                    </button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+<div class="task-tree-container" id="task3" data-current-step="0" data-max-steps="2" data-cols="2">
+  <div class="task-label">Task 3</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="task3-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Pick up the holder horizontally or vertically.
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="task3-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s3.png" data-view-tr="static/tr3.png" data-view-r="static/r3.png">
+          <img src="static/s3.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <!-- 请替换实际图片路径 -->
-                    <img src="static/s3.png" alt="Initial State">
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 'static/s3.png', null, 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'static/tr3.png', null, 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'static/r3.png', null, 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card fail" data-step="1" data-node="1" hidden="">
+        <span class="t-label">Pick up holder (horizontally)</span>
+        <div class="media-wrapper" data-view-s="static/s311.mp4" data-view-tr="static/tr311.mp4" data-view-r="static/r311.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <div class="branches-container">
-            <div class="bridge-split-wrapper">
-                <div class="bridge-half left step-hidden" data-step="1"></div>
-                <div class="bridge-half right step-hidden" data-step="2"></div>
-            </div>
-        
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="1"></div>
-                <div class="t-card fail step-hidden" data-step="1">
-                    <span class="t-label">Pick up holder (horizontally)</span>
-                    <div class="media-wrapper" data-view-s="static/s311.mp4" data-view-tr="static/tr311.mp4" data-view-r="static/r311.mp4" data-active-view="s">
-                        <video src="static/s311.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s311.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr311.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r311.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-            
-            <!-- Right Branch: Step 2 (Success) -->
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="2"></div>
-                <div class="t-card success step-hidden" data-step="2">
-                    <span class="t-label">Pick up holder (vertically)</span>
-                    <div class="media-wrapper" data-view-s="static/s321.mp4" data-view-tr="static/tr321.mp4" data-view-r="static/r321.mp4" data-active-view="s">
-                        <video src="static/s321.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s321.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr321.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r321.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
         </div>
+      </div>
+      <div class="t-card success" data-step="2" data-node="2" hidden="">
+        <span class="t-label">Pick up holder (vertically)</span>
+        <div class="media-wrapper" data-view-s="static/s321.mp4" data-view-tr="static/tr321.mp4" data-view-r="static/r321.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
     </div>
-    <!-- Task 4 -->
-    <div class="task-tree-container" id="task4" data-current-step="0" data-max-steps="4">
-        <div class="task-label">Task 4</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
+  </div>
+</div>
 
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')">
-                        <i class="fas fa-globe"></i>
-                    </button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')">
-                        <i class="fas fa-camera"></i>
-                    </button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')">
-                        <i class="fas fa-user"></i>
-                    </button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+<div class="task-tree-container" id="task4" data-current-step="0" data-max-steps="4" data-cols="2">
+  <div class="task-label">Task 4</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="task4-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Close the drawer.
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="task4-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s4.png" data-view-tr="static/tr4.png" data-view-r="static/r4.png">
+          <img src="static/s4.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <img src="static/s4.png" alt="Initial State">
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 'static/s4.png', null, 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'static/tr4.png', null, 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'static/r4.png', null, 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card fail" data-step="1" data-node="1" hidden="">
+        <span class="t-label">Close the drawer</span>
+        <div class="media-wrapper" data-view-s="static/s411.mp4" data-view-tr="static/tr411.mp4" data-view-r="static/r411.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <div class="branches-container">
-            <svg class="dynamic-lines-svg step-hidden" data-step="1" data-delay="300">
-            <defs>
-                <marker id="arrow-t4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                    <polygon points="0 0, 10 3.5, 0 7" fill="#7f8c8d" />
-                </marker>
-            </defs>
-                <path id="path-t4" class="connection-path" marker-end="url(#arrow-t4)" d="" />
-            </svg>
-            <div class="bridge-split-wrapper">
-                <div class="bridge-half left step-hidden" data-step="1"></div>
-                <div class="bridge-half right step-hidden" data-step="1" data-delay="300"></div>
-            </div>
-        
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="1" id="t4-fail-node"></div>
-                <div class="t-card fail step-hidden" data-step="1">
-                    <span class="t-label">Close the drawer</span>
-                    <div class="media-wrapper" data-view-s="static/s411.mp4" data-view-tr="static/tr411.mp4" data-view-r="static/r411.mp4" data-active-view="s">
-                        <video src="static/s411.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s411.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr411.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r411.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-            
-            <!-- Right Branch: Step 2, 3, 4 (Sequence) -->
-            <div class="branch-col">
-                <!-- New Branch Tag -->
-                <div class="new-branch-group step-hidden" data-step="1" data-delay="300" id="t4-target-branch">
-                    <div class="line-segment"></div>
-                    <div class="branch-tag">New Branch</div>
-                    <div class="line-segment" style="height: 5px;"></div>
-                    <div class="css-arrow-down" style="margin-bottom: 5px;"></div>
-                </div>
-                
-                <!-- Step 2: Pick up toy -->
-                <div class="t-card step-hidden" data-step="2">
-                    <span class="t-label">Pick up the toy</span>
-                    <div class="media-wrapper" data-view-s="static/s421.mp4" data-view-tr="static/tr421.mp4" data-view-r="static/r421.mp4" data-active-view="s">
-                        <video src="static/s421.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s421.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr421.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r421.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Arrow -->
-                <div class="step-arrow-icon step-hidden" data-step="3"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 3: Put on drawer -->
-                <div class="t-card step-hidden" data-step="3">
-                    <span class="t-label">Put on the drawer</span>
-                    <div class="media-wrapper" data-view-s="static/s422.mp4" data-view-tr="static/tr422.mp4" data-view-r="static/r422.mp4" data-active-view="s">
-                        <video src="static/s422.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s422.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr422.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r422.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Arrow -->
-                <div class="step-arrow-icon step-hidden" data-step="4"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 4: Close drawer (Success) -->
-                <div class="t-card success step-hidden" data-step="4">
-                    <span class="t-label">Close the drawer</span>
-                    <div class="media-wrapper" data-view-s="static/s423.mp4" data-view-tr="static/tr423.mp4" data-view-r="static/r423.mp4" data-active-view="s">
-                        <video src="static/s423.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s423.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr423.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r423.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
         </div>
+      </div>
+      <div class="t-card" data-step="2" data-node="2" hidden="">
+        <span class="t-label">Pick up the toy</span>
+        <div class="media-wrapper" data-view-s="static/s421.mp4" data-view-tr="static/tr421.mp4" data-view-r="static/r421.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="3" data-node="3" hidden="">
+        <span class="t-label">Put on the drawer</span>
+        <div class="media-wrapper" data-view-s="static/s422.mp4" data-view-tr="static/tr422.mp4" data-view-r="static/r422.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card success" data-step="4" data-node="4" hidden="">
+        <span class="t-label">Close the drawer</span>
+        <div class="media-wrapper" data-view-s="static/s423.mp4" data-view-tr="static/tr423.mp4" data-view-r="static/r423.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
+      <div class="branch-tag" data-node="tag" hidden="" data-step="1">New Branch</div>
     </div>
-    
-    <!-- Disturbance -->
-    <!-- Disturbance -->
-    <div class="task-tree-container" id="disturbance" data-current-step="0" data-max-steps="4">
-        <div class="task-label">Disturbance</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
+  </div>
+</div>
 
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')">
-                        <i class="fas fa-globe"></i>
-                    </button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')">
-                        <i class="fas fa-camera"></i>
-                    </button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')">
-                        <i class="fas fa-user"></i>
-                    </button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+<div class="task-tree-container" id="disturbance" data-current-step="0" data-max-steps="4" data-cols="2">
+  <div class="task-label">Disturbance</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="disturbance-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Pick up a tennis ball.
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="disturbance-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s0.png" data-view-tr="static/trd.png" data-view-r="static/r0.png">
+          <img src="static/s0.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <!-- Step 0: Root -->
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <img src="static/s0.png" alt="Initial State">
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 'static/s0.png', null, 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'static/tr0.png', null, 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'static/r0.png', null, 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card" data-step="1" data-node="1a" hidden="">
+        <span class="t-label">Pick up the tennis 1</span>
+        <div class="media-wrapper" data-view-s="static/s011.mp4" data-view-tr="static/s011.mp4" data-view-r="static/s011.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+          </div>
         </div>
-        
-        <!-- Step 1: Initial Branches (Left/Right) -->
-        <div class="branches-container" style="margin-bottom: 20px;">
-            <div class="connector-bridge step-hidden" data-step="1"></div>
-
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="1"></div>
-                <div class="t-card step-hidden" data-step="1">
-                    <span class="t-label">Pick up the tennis 1</span>
-                    <div class="media-wrapper" data-view-s="static/s011.mp4" data-view-tr="static/s011.mp4" data-view-r="static/s011.mp4" data-active-view="s">
-                        <video src="static/s011.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s011.mp4', 's')"><i class="fas fa-globe"></i></div>
-                        </div>
-                    </div>
-                     <!-- 图中绿色勾选 -->
-                    <div class="status-badge" style="background: #27ae60;"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
-            
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="1"></div>
-                <div class="t-card step-hidden" data-step="1">
-                    <span class="t-label">Pick up the tennis 2</span>
-                    <div class="media-wrapper" data-view-s="static/s021.mp4" data-view-tr="static/s021.mp4" data-view-r="static/s021.mp4" data-active-view="s">
-                        <video src="static/s021.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s021.mp4', 's')"><i class="fas fa-globe"></i></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="status-badge" style="background: #27ae60;">
+          <i class="fas fa-check"></i>
         </div>
-
-        <!-- Step 2: Disturbance Event & New State -->
-        <div class="branch-col step-hidden" data-step="2" style="width: 100%; margin-bottom: 20px;">
-            <!-- Disturbance Label/Connector -->
-            <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 15px;">
-                <div style="background: #e1e1e1; padding: 5px 15px; border-radius: 15px; font-weight: bold; color: #555; display: flex; align-items: center; gap: 8px;">
-                     <i class="fas fa-user-friends"></i> Disturbance
-                </div>
-                <div class="css-arrow-down" style="border-top-color: #f39c12; margin-top: 5px;"></div>
-            </div>
-            
-            <!-- Orange Card (New State) -->
-            <div class="t-card" style="border-color: #f39c12; box-shadow: 0 0 10px rgba(243, 156, 18, 0.3);">
-                <!-- No top label based on image, or just empty -->
-                <div class="media-wrapper" data-active-view="s">
-                    <div class="media-wrapper" data-view-s="static/tr00.mp4" data-view-tr="static/tr00.mp4" data-view-r="static/r00.mp4" data-active-view="s">
-                        <video src="static/tr00.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr00.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r00.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- Vertical line leading to next branches -->
-            <div class="line-segment" style="height: 30px; margin-top: 5px;"></div>
+      </div>
+      <div class="t-card" data-step="1" data-node="1b" hidden="">
+        <span class="t-label">Pick up the tennis 2</span>
+        <div class="media-wrapper" data-view-s="static/s021.mp4" data-view-tr="static/s021.mp4" data-view-r="static/s021.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+          </div>
         </div>
-
-        <!-- Step 3 & 4: Final Branches -->
-        <div class="branches-container">
-            <div class="connector-bridge step-hidden" data-step="3"></div>
-            
-            <!-- Left: Fail (Step 3) -->
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="3"></div>
-                <div class="t-card fail step-hidden" data-step="3">
-                    <span class="t-label">Pick up the tennis 1</span>
-                    <div class="media-wrapper" data-view-s="static/s012.mp4" data-view-tr="static/tr012.mp4" data-view-r="static/r012.mp4" data-active-view="s">
-                        <video src="static/s012.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s012.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr012.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r012.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-            
-            <!-- Right: Success (Step 4) -->
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="4"></div>
-                <div class="t-card success step-hidden" data-step="4">
-                    <span class="t-label">Pick up the tennis 2</span>
-                    <div class="media-wrapper" data-view-s="static/s022.mp4" data-view-tr="static/tr022.mp4" data-view-r="static/r022.mp4" data-active-view="s">
-                        <video src="static/s022.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s022.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr022.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r022.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
+      </div>
+      <div class="t-card changed" data-node="2" data-step="2" hidden="">
+        <div class="media-wrapper" data-view-tr="static/tr00.mp4" data-view-r="static/r00.mp4" data-active-view="tr">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
+      </div>
+      <div class="t-card fail" data-step="3" data-node="3" hidden="">
+        <span class="t-label">Pick up the tennis 1</span>
+        <div class="media-wrapper" data-view-s="static/s012.mp4" data-view-tr="static/tr012.mp4" data-view-r="static/r012.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="t-card success" data-step="4" data-node="4" hidden="">
+        <span class="t-label">Pick up the tennis 2</span>
+        <div class="media-wrapper" data-view-s="static/s022.mp4" data-view-tr="static/tr022.mp4" data-view-r="static/r022.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
+      <div class="branch-tag event" data-node="tag" hidden="" data-step="2">
+        <i class="fas fa-user-friends"></i> Disturbance
+                </div>
     </div>
-<!-- ========================================= -->
-    <!-- Task 5: Reorient the pen (Updated Layout) -->
-    <!-- ========================================= -->
-    <div class="task-tree-container" id="task5" data-current-step="0" data-max-steps="7">
-        <div class="task-label">Task 5</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')"><i class="fas fa-globe"></i></button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')"><i class="fas fa-camera"></i></button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')"><i class="fas fa-user"></i></button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+  </div>
+</div>
+
+<div class="task-tree-container" id="task5" data-current-step="0" data-max-steps="7" data-cols="3">
+  <div class="task-label">Task 5</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="task5-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Reorient the pen and drop it into a pen holder.
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="task5-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s5.png" data-view-tr="static/tr5.png" data-view-r="static/r5.png">
+          <img src="static/s5.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <!-- Step 0: Initial State -->
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <img src="static/s5.png" alt="Initial State">
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 'static/s5.png', null, 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'static/tr5.png', null, 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'static/r5.png', null, 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card" data-step="1" data-node="1" hidden="">
+        <span class="t-label">Pick up the pen</span>
+        <div class="media-wrapper" data-view-s="static/s511.mp4" data-view-tr="static/tr511.mp4" data-view-r="static/r511.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <!-- Adjusted gap to 180px to separate the big left group from the right group -->
-        <div class="branches-container" style="gap: 80px; position: relative; padding-top: 0;">
-            <svg class="dynamic-lines-svg step-hidden" data-step="3" data-delay="300">
-                <defs>
-                    <marker id="arrow-t5" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                        <polygon points="0 0, 10 3.5, 0 7" fill="#7f8c8d" />
-                    </marker>
-                </defs>
-                <path id="path-t5" class="connection-path" marker-end="url(#arrow-t5)" d="" />
-            </svg>
-            <div class="bridge-split-wrapper" style="top: 0; left: 50%; width: 500px;"> <div class="bridge-half left step-hidden" data-step="1"></div>
-                <div class="bridge-half right step-hidden" data-step="3" data-delay="300"></div>
-            </div>
-        
-            <div class="branch-col" style="width: auto; align-items: center;">
-                
-                <div class="t-card step-hidden" data-step="1">
-                    <span class="t-label">Pick up the pen</span>
-                    <div class="media-wrapper" data-view-s="static/s511.mp4" data-view-tr="static/tr.mp4" data-view-r="static/r511.mp4" data-active-view="s">
-                        <video src="static/s511.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                             <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s511.mp4', 's')"><i class="fas fa-globe"></i></div>
-                             <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                             <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r511.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-        
-                <div style="height: 30px; display: flex; align-items: flex-end; justify-content: center; width: 100%;">
-                     <div class="small-bridge-wrapper">
-                         <div class="bridge-half left step-hidden" data-step="2"></div>
-                         <div class="bridge-half right step-hidden" data-step="3"></div>
-                         
-                         <div class="line-segment step-hidden" data-step="2" style="position: absolute; top: -15px; left: 50%; height: 15px; transform: translateX(-50%); width: 4px;"></div>
-                     </div>
-                </div>
-                
-                <div style="display: flex; gap: 60px;">
-                     <div style="display:flex; flex-direction:column; align-items:center;">
-                         <div class="css-arrow-down step-hidden" data-step="2"></div>
-                         <div class="t-card fail step-hidden" data-step="2" style="width: 200px;">
-                             <span class="t-label">Put into holder 1</span>
-                             <div class="media-wrapper" data-view-s="static/s512.mp4" data-view-tr="static/tr512.mp4" data-view-r="static/r512.mp4" data-active-view="s">
-                                <video src="static/s512.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                     <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s512.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                     <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr512.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                     <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r512.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                             <div class="status-badge"><i class="fas fa-times"></i></div>
-                         </div>
-                     </div>
-        
-                     <div style="display:flex; flex-direction:column; align-items:center;">
-                         <div class="css-arrow-down step-hidden" data-step="3"></div>
-                         <div class="t-card fail step-hidden" data-step="3" style="width: 200px;" id="t5-fail-node">
-                             <span class="t-label">Put into holder 2</span>
-                             <div class="media-wrapper" data-view-s="static/s522.mp4" data-view-tr="static/tr522.mp4" data-view-r="static/r522.mp4" data-active-view="s">
-                                <video src="static/s522.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                     <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s522.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                     <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr522.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                     <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r522.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                             <div class="status-badge"><i class="fas fa-times"></i></div>
-                         </div>
-                     </div>
-                </div>
-            </div>
-            
-            <!-- Right Branch: New Branch -->
-            <div class="branch-col">
-                <div class="new-branch-group step-hidden" data-step="3" data-delay="300" id="t5-target-branch">
-                    <div class="branch-tag">New Branch</div>
-                    <div class="line-segment" style="height: 5px;"></div>
-                    <div class="css-arrow-down" style="margin-bottom: 5px;"></div>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="t-card step-hidden" data-step="4">
-                    <span class="t-label">Pick up the apple</span>
-                    <div class="media-wrapper" data-view-s="static/s531.mp4" data-view-tr="static/tr531.mp4" data-view-r="static/r531.mp4" data-active-view="s">
-                        <video src="static/s531.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s531.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr531.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r531.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="5"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 5 -->
-                <div class="t-card step-hidden" data-step="5">
-                    <span class="t-label">Put on the desk</span>
-                    <div class="media-wrapper" data-view-s="static/s532.mp4" data-view-tr="static/tr532.mp4" data-view-r="static/r532.mp4" data-active-view="s">
-                        <video src="static/s532.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s532.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr532.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r532.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="6"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 6 -->
-                <div class="t-card step-hidden" data-step="6">
-                    <span class="t-label">Pick up the pen</span>
-                    <div class="media-wrapper" data-view-s="static/s533.mp4" data-view-tr="static/tr533.mp4" data-view-r="static/r533.mp4" data-active-view="s">
-                        <video src="static/s533.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s533.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr533.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r533.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="7"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 7 -->
-                <div class="t-card success step-hidden" data-step="7">
-                    <span class="t-label">Put into holder 2</span>
-                    <div class="media-wrapper" data-view-s="static/s534.mp4" data-view-tr="static/tr534.mp4" data-view-r="static/r534.mp4" data-active-view="s">
-                        <video src="static/s534.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s534.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr534.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r534.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
+      </div>
+      <div class="t-card fail" data-step="2" data-node="2" hidden="">
+        <span class="t-label">Put into holder 1</span>
+        <div class="media-wrapper" data-view-s="static/s512.mp4" data-view-tr="static/tr512.mp4" data-view-r="static/r512.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="t-card fail" data-step="3" data-node="3" hidden="">
+        <span class="t-label">Put into holder 2</span>
+        <div class="media-wrapper" data-view-s="static/s522.mp4" data-view-tr="static/tr522.mp4" data-view-r="static/r522.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="t-card" data-step="4" data-node="4" hidden="">
+        <span class="t-label">Pick up the apple</span>
+        <div class="media-wrapper" data-view-s="static/s531.mp4" data-view-tr="static/tr531.mp4" data-view-r="static/r531.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="5" data-node="5" hidden="">
+        <span class="t-label">Put on the desk</span>
+        <div class="media-wrapper" data-view-s="static/s532.mp4" data-view-tr="static/tr532.mp4" data-view-r="static/r532.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="6" data-node="6" hidden="">
+        <span class="t-label">Pick up the pen</span>
+        <div class="media-wrapper" data-view-s="static/s533.mp4" data-view-tr="static/tr533.mp4" data-view-r="static/r533.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card success" data-step="7" data-node="7" hidden="">
+        <span class="t-label">Put into holder 2</span>
+        <div class="media-wrapper" data-view-s="static/s534.mp4" data-view-tr="static/tr534.mp4" data-view-r="static/r534.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
+      <div class="branch-tag" data-node="tag" hidden="" data-step="3">New Branch</div>
     </div>
+  </div>
+</div>
 
-    <!-- ========================================= -->
-    <!-- Task 6: Put apple and pen holder          -->
-    <!-- ========================================= -->
-    <div class="task-tree-container" id="task6" data-current-step="0" data-max-steps="7">
-        <div class="task-label">Task 6</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')"><i class="fas fa-globe"></i></button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')"><i class="fas fa-camera"></i></button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')"><i class="fas fa-user"></i></button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+<div class="task-tree-container" id="task6" data-current-step="0" data-max-steps="7" data-cols="2">
+  <div class="task-label">Task 6</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="task6-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Place the apple and the holder on the drawer, 
-                <br/>
+                <br>
                 with the apple inside the holder.
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="task6-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s6.png" data-view-tr="static/tr6.png" data-view-r="static/r6.png">
+          <img src="static/s6.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <!-- Step 0 -->
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <img src="static/s6.png" alt="Initial State">
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 'static/s6.png', null, 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'static/tr6.png', null, 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'static/r6.png', null, 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card" data-step="1" data-node="1" hidden="">
+        <span class="t-label">Pick up the apple</span>
+        <div class="media-wrapper" data-view-s="static/s611.mp4" data-view-tr="static/tr611.mp4" data-view-r="static/r611.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <div class="branches-container">
-            <svg class="dynamic-lines-svg step-hidden" data-step="3" data-delay="300">
-                <defs>
-                    <marker id="arrow-t6" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-                        <polygon points="0 0, 10 3.5, 0 7" fill="#7f8c8d" />
-                    </marker>
-                </defs>
-                <path id="path-t6" class="connection-path" marker-end="url(#arrow-t6)" d="" />
-            </svg>
-            <div class="bridge-split-wrapper">
-                <div class="bridge-half left step-hidden" data-step="1"></div>
-                <div class="bridge-half right step-hidden" data-step="3" data-delay="300"></div> </div>
-
-            <!-- Left Branch (Fail) -->
-            <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="1"></div>
-                <!-- Step 1 -->
-                <div class="t-card step-hidden" data-step="1">
-                    <span class="t-label">Pick up the apple</span>
-                    <div class="media-wrapper" data-view-s="static/s611.mp4" data-view-tr="static/tr611.mp4" data-view-r="static/r611.mp4" data-active-view="s">
-                        <video src="static/s611.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s611.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr611.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r611.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="step-arrow-icon step-hidden" data-step="2"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 2 -->
-                <div class="t-card step-hidden" data-step="2">
-                    <span class="t-label">Put in the holder</span>
-                    <div class="media-wrapper" data-view-s="static/s612.mp4" data-view-tr="static/tr612.mp4" data-view-r="static/r612.mp4" data-active-view="s">
-                        <video src="static/s612.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s612.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr612.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r612.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="3"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 3 (Fail) -->
-                <div class="t-card fail step-hidden" data-step="3" id="t6-fail-node">
-                    <span class="t-label">Pick up the holder</span>
-                    <div class="media-wrapper" data-view-s="static/s613.mp4" data-view-tr="static/tr613.mp4" data-view-r="static/r613.mp4" data-active-view="s">
-                        <video src="static/s613.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s613.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr613.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r613.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-
-            <!-- Right Branch (Success) -->
-            <div class="branch-col">
-                <div class="new-branch-group step-hidden" data-step="3" data-delay="300" id="t6-target-branch">
-                    <div class="line-segment"></div>
-                    <div class="branch-tag">New Branch</div>
-                    <div class="line-segment" style="height: 5px;"></div>
-                    <div class="css-arrow-down" style="margin-bottom: 5px;"></div>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="t-card step-hidden" data-step="4">
-                    <span class="t-label">Pick up the holder</span>
-                    <div class="media-wrapper" data-view-s="static/s621.mp4" data-view-tr="static/tr621.mp4" data-view-r="static/r621.mp4" data-active-view="s">
-                        <video src="static/s621.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s621.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr621.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r621.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="5"><i class="fas fa-arrow-down"></i></div>
-                
-                <!-- Step 5 -->
-                <div class="t-card step-hidden" data-step="5">
-                    <span class="t-label">Put on the drawer</span>
-                    <div class="media-wrapper" data-view-s="static/s622.mp4" data-view-tr="static/tr622.mp4" data-view-r="static/r622.mp4" data-active-view="s">
-                        <video src="static/s622.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s622.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr622.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r622.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="6"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 6 -->
-                <div class="t-card step-hidden" data-step="6">
-                    <span class="t-label">Pick up the apple</span>
-                    <div class="media-wrapper" data-view-s="static/s623.mp4" data-view-tr="static/tr623.mp4" data-view-r="static/r623.mp4" data-active-view="s">
-                        <video src="static/s623.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s623.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr623.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r623.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="7"><i class="fas fa-arrow-down"></i></div>
-
-                <!-- Step 7 -->
-                <div class="t-card success step-hidden" data-step="7">
-                    <span class="t-label">Put into holder</span>
-                    <div class="media-wrapper" data-view-s="static/s624.mp4" data-view-tr="static/tr624.mp4" data-view-r="static/r624.mp4" data-active-view="s">
-                        <video src="static/s624.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s624.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr624.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r624.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-check"></i></div>
-                </div>
-            </div>
+      </div>
+      <div class="t-card" data-step="2" data-node="2" hidden="">
+        <span class="t-label">Put in the holder</span>
+        <div class="media-wrapper" data-view-s="static/s612.mp4" data-view-tr="static/tr612.mp4" data-view-r="static/r612.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
+      </div>
+      <div class="t-card fail" data-step="3" data-node="3" hidden="">
+        <span class="t-label">Pick up the holder</span>
+        <div class="media-wrapper" data-view-s="static/s613.mp4" data-view-tr="static/tr613.mp4" data-view-r="static/r613.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="t-card" data-step="4" data-node="4" hidden="">
+        <span class="t-label">Pick up the holder</span>
+        <div class="media-wrapper" data-view-s="static/s621.mp4" data-view-tr="static/tr621.mp4" data-view-r="static/r621.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="5" data-node="5" hidden="">
+        <span class="t-label">Put on the drawer</span>
+        <div class="media-wrapper" data-view-s="static/s622.mp4" data-view-tr="static/tr622.mp4" data-view-r="static/r622.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="6" data-node="6" hidden="">
+        <span class="t-label">Pick up the apple</span>
+        <div class="media-wrapper" data-view-s="static/s623.mp4" data-view-tr="static/tr623.mp4" data-view-r="static/r623.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card success" data-step="7" data-node="7" hidden="">
+        <span class="t-label">Put into holder</span>
+        <div class="media-wrapper" data-view-s="static/s624.mp4" data-view-tr="static/tr624.mp4" data-view-r="static/r624.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
+      <div class="branch-tag" data-node="tag" hidden="" data-step="3">New Branch</div>
     </div>
-    <div class="task-tree-container" id="task7" data-current-step="0" data-max-steps="15">
-        <div class="task-label">Task 7</div>
-        
-        <div class="control-btn-container">
-            <div class="next-action-group">
-                <button class="next-step-btn" onclick="revealNextStep(this)">
-                    <i class="fas fa-play"></i>
-                </button>
-                <span class="next-action-label">Next action</span>
-            </div>
-            <div class="global-view-controls">
-                <div class="global-view-item">
-                    <button class="view-btn btn-blue active" onclick="globalChangeView(this, 's')"><i class="fas fa-globe"></i></button>
-                    <span class="global-view-label">Simulator</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-yellow" onclick="globalChangeView(this, 'tr')"><i class="fas fa-camera"></i></button>
-                    <span class="global-view-label">Real world</span>
-                </div>
-                <div class="global-view-item">
-                    <button class="view-btn btn-dark" onclick="globalChangeView(this, 'r')"><i class="fas fa-user"></i></button>
-                    <span class="global-view-label">3rd view</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="task-header-group">
-            <div class="task-instruction">
-                <i class="fas fa-user-circle"></i> 
+  </div>
+</div>
+
+<div class="task-tree-container" id="task7" data-current-step="0" data-max-steps="15" data-cols="4">
+  <div class="task-label">Task 7</div>
+  <div class="control-btn-container">
+    <div class="next-action-group">
+      <button class="next-step-btn" type="button" aria-label="Next action" aria-controls="task7-tree">
+        <i class="fas fa-play"></i>
+      </button>
+      <span class="next-action-label" aria-live="polite">Next action</span>
+    </div>
+    <div class="global-view-controls">
+      <div class="global-view-item">
+        <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+          <i class="fas fa-globe"></i>
+        </button>
+        <span class="global-view-label">Simulator</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+          <i class="fas fa-camera"></i>
+        </button>
+        <span class="global-view-label">Real world</span>
+      </div>
+      <div class="global-view-item">
+        <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+          <i class="fas fa-user"></i>
+        </button>
+        <span class="global-view-label">3rd view</span>
+      </div>
+    </div>
+  </div>
+  <div class="task-header-group">
+    <div class="task-instruction">
+      <i class="fas fa-user-circle"></i> 
                 Put the apple and the tennis ball in either the drawer or the pen holder, together or separately. 
                 <br>
                 Ensure the drawer is closed.
             </div>
+  </div>
+  <div class="tree-scroll">
+    <div class="tree-map" id="task7-tree">
+      <div class="t-card initial" data-node="0" data-step="0">
+        <span class="t-label">Initial State (0)</span>
+        <div class="media-wrapper" data-active-view="s" data-view-s="static/s7.png" data-view-tr="static/tr7.png" data-view-r="static/r7.png">
+          <img src="static/s7.png" alt="Initial State" loading="lazy" decoding="async" width="1920" height="1080">
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <div class="root-wrapper">
-            <div class="t-card initial">
-                <span class="t-label">Initial State (0)</span>
-                <div class="media-wrapper" data-active-view="s">
-                    <img src="static/s7.png" alt="Initial State">
-                    <div class="side-toolbar">
-                        <div class="view-btn btn-blue active" onclick="changeMedia(this, 'static/s7.png', null, 's')"><i class="fas fa-globe"></i></div>
-                        <div class="view-btn btn-yellow" onclick="changeMedia(this, 'static/tr7.png', null, 'tr')"><i class="fas fa-camera"></i></div>
-                        <div class="view-btn btn-dark" onclick="changeMedia(this, 'static/r7.png', null, 'r')"><i class="fas fa-user"></i></div>
-                    </div>
-                </div>
-            </div>
-            <div class="root-line"></div>
+      </div>
+      <div class="t-card" data-step="1" data-node="1" hidden="">
+        <span class="t-label">Pick up the apple</span>
+        <div class="media-wrapper" data-view-s="static/s721.mp4" data-view-tr="static/tr711.mp4" data-view-r="static/r711.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
-        
-        <div class="branches-container">
-            
-            <div class="main-bridge-split" style="left: 40%;">
-                <div class="bridge-half left step-hidden" data-step="1"></div>
-                <div class="bridge-half right step-hidden" data-step="1" data-delay="100"></div>
-           </div>
-
-            <div class="left-group-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="1"></div>
-                
-                <div class="t-card step-hidden" data-step="1">
-                    <span class="t-label">Pick up the apple</span>
-                    <div class="media-wrapper" data-view-s="static/s721.mp4" data-view-tr="static/tr711.mp4" data-view-r="static/r711.mp4" data-active-view="s">
-                        <video src="static/s721.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s721.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr711.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r711.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="3"><i class="fas fa-arrow-down"></i></div>
-
-                <div class="t-card step-hidden" data-step="3">
-                    <span class="t-label">Put into the holder</span>
-                    <div class="media-wrapper" data-view-s="static/s722.mp4" data-view-tr="static/tr712.mp4" data-view-r="static/r712.mp4" data-active-view="s">
-                        <video src="static/s722.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s722.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr712.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r712.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="step-arrow-icon step-hidden" data-step="5"><i class="fas fa-arrow-down"></i></div>
-                <div class="sub-branches-row">
-                    
-                    <div class="sub-bridge-custom step-hidden" data-step="5" style="top: 25px;">
-                        <div style="position:absolute; left:0; top:-3px; width:3px; height:23px; background:#2c3e50;"></div>
-                        <div style="position:absolute; right:0; top:-3px; width:3px; height:23px; background:#2c3e50;"></div>
-                        <div style="width:100%; height:3px; background:#2c3e50;"></div>
-                        <div class="mid-line" style="position:absolute; left:50%; top:0; width:3px; height:-30px; background:#2c3e50; transform:translateX(-50%);"></div>
-                    </div>
-
-                    <div class="branch-col" style="position: relative;">
-                        <div class="arrow-top-gap css-arrow-down step-hidden" data-step="5" style="margin-top: 25px;"></div>
-                        
-                        <div class="t-card step-hidden" data-step="5">
-                            <span class="t-label">Pick up the tennis</span>
-                            <div class="media-wrapper" data-view-s="static/s713.mp4" data-view-tr="static/tr713.mp4" data-view-r="static/r713.mp4" data-active-view="s">
-                                <video src="static/s713.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s713.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr713.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r713.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="connector-line-solid step-hidden" data-step="9" data-delay="300" 
-                        style="position: absolute; 
-                               top: 80px; 
-                               left: 100%; 
-                               width: 120px;       /* [修改 1] 增加宽度，将转弯点向右移 */
-                               height: 40px;      /* [修改 2] 减小高度，将终点向上移 */
-                               border-top: 3px solid #2c3e50; 
-                               border-right: 3px solid #2c3e50; 
-                               pointer-events: none; 
-                               z-index:0;">
-                            <div style="position: absolute; bottom: -5px; right: -6px; width: 0; height: 0; 
-                                        border-left: 6px solid transparent; border-right: 6px solid transparent; 
-                                        border-top: 8px solid #2c3e50;"></div>
-                        </div>
-
-                        <div class="step-arrow-icon step-hidden" data-step="8"><i class="fas fa-arrow-down"></i></div>
-
-                        <div class="t-card fail step-hidden" data-step="8">
-                            <span class="t-label">Put into the holder</span>
-                            <div class="media-wrapper" data-view-s="static/s714.mp4" data-view-tr="static/tr714.mp4" data-view-r="static/r714.mp4" data-active-view="s">
-                                <video src="static/s714.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s714.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr714.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r714.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                            <div class="status-badge"><i class="fas fa-times"></i></div>
-                        </div>
-                    </div>
-
-                    <div class="branch-col" style="margin-top: 135px;">
-                        <div class="new-branch-group step-hidden" data-step="9" data-delay="300">
-                            <div class="branch-tag">New Branch</div>
-                            <div class="css-arrow-down"></div>
-                        </div>
-
-                        <div class="t-card step-hidden" data-step="11">
-                            <span class="t-label">Put on drawer</span>
-                            <div class="media-wrapper" data-view-s="static/s724.mp4" data-view-tr="static/tr724.mp4" data-view-r="static/r724.mp4" data-active-view="s">
-                                <video src="static/s724.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/t7_s11.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr724.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r724.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="step-arrow-icon step-hidden" data-step="12"><i class="fas fa-arrow-down"></i></div>
-
-                        <div class="t-card step-hidden" data-step="12">
-                            <span class="t-label">Open drawer</span>
-                            <div class="media-wrapper" data-view-s="static/s725.mp4" data-view-tr="static/tr725.mp4" data-view-r="static/r725.mp4" data-active-view="s">
-                                <video src="static/s725.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s725.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr725.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r725.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="step-arrow-icon step-hidden" data-step="13"><i class="fas fa-arrow-down"></i></div>
-
-                        <div class="t-card step-hidden" data-step="13">
-                            <span class="t-label">Pick up the tennis</span>
-                            <div class="media-wrapper" data-view-s="static/s726.mp4" data-view-tr="static/tr726.mp4" data-view-r="static/r726.mp4" data-active-view="s">
-                                <video src="static/s726.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s726.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr726.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r726.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="step-arrow-icon step-hidden" data-step="14"><i class="fas fa-arrow-down"></i></div>
-
-                        <div class="t-card step-hidden" data-step="14">
-                            <span class="t-label">Put into the drawer</span>
-                            <div class="media-wrapper" data-view-s="static/s727.mp4" data-view-tr="static/tr727.mp4" data-view-r="static/r727.mp4" data-active-view="s">
-                                <video src="static/s727.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s727.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr727.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r727.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="step-arrow-icon step-hidden" data-step="15"><i class="fas fa-arrow-down"></i></div>
-
-                        <div class="t-card success step-hidden" data-step="15">
-                            <span class="t-label">Close drawer</span>
-                            <div class="media-wrapper" data-view-s="static/s728.mp4" data-view-tr="static/tr728.mp4" data-view-r="static/r728.mp4" data-active-view="s">
-                                <video src="static/s728.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s728.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr728.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r728.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                            <div class="status-badge"><i class="fas fa-check"></i></div>
-                        </div>
-                    </div>
-
-                    <div class="branch-col" style="position: relative;">
-                        <div class="arrow-top-gap css-arrow-down step-hidden" data-step="6" style="margin-top: 25px;"></div>
-
-                        <div class="t-card step-hidden" data-step="6">
-                            <span class="t-label">Open drawer</span>
-                            <div class="media-wrapper" data-view-s="static/s733.mp4" data-view-tr="static/tr733.mp4" data-view-r="static/r733.mp4" data-active-view="s">
-                                <video src="static/s733.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s733.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr733.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r733.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="step-arrow-icon step-hidden" data-step="9"><i class="fas fa-arrow-down"></i></div>
-
-                        <div class="t-card fail step-hidden" data-step="9">
-                            <span class="t-label">Pick up the tennis</span>
-                            <div class="media-wrapper" data-view-s="static/s734.mp4" data-view-tr="static/tr734.mp4" data-view-r="static/r734.mp4" data-active-view="s">
-                                <video src="static/s734.mp4" autoplay loop muted playsinline></video>
-                                <div class="side-toolbar">
-                                    <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s734.mp4', 's')"><i class="fas fa-globe"></i></div>
-                                    <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr734.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                                    <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r734.mp4', 'r')"><i class="fas fa-user"></i></div>
-                                </div>
-                            </div>
-                            <div class="status-badge"><i class="fas fa-times"></i></div>
-
-                            <div class="connector-line-dashed step-hidden" data-step="9" data-delay="300"
-                                style="position: absolute; 
-                                        top: 5px;             /* 线的起始点在 Step 9 卡片顶部向下偏移 5px */
-                                        right: 100%;          /* 紧贴卡片左侧 */
-                                        width: 3px;           /* 线的宽度 */
-                                        height: 100px;        /* 线的长度（需要根据 New Branch 的高度精确调整） */
-                                        
-                                        border-top: none;     /* 移除横线 */
-                                        border-left: 3px dashed #7f8c8d; /* 仅保留竖线 */
-                                        
-                                        /* [关键修改] 实现对角连接 */
-                                        transform-origin: top left; /* 旋转的基点是盒子的左上角 */
-                                        transform: rotate(-60deg) translateY(-100%); /* 旋转 -30 度（向左上方倾斜），然后整体上移 */
-                                        
-                                        pointer-events: none; 
-                                        border-top-left-radius: 0;">
-                                
-                            </div>
-                        </div>
-                    </div>
-
-                </div> </div> <div class="branch-col">
-                <div class="arrow-top-gap css-arrow-down step-hidden" data-step="2"></div>
-                
-                <div class="t-card step-hidden" data-step="2">
-                    <span class="t-label">Open drawer</span>
-                    <div class="media-wrapper" data-view-s="static/s741.mp4" data-view-tr="static/tr741.mp4" data-view-r="static/r741.mp4" data-active-view="s">
-                        <video src="static/s741.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s741.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr741.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r741.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="4"><i class="fas fa-arrow-down"></i></div>
-
-                <div class="t-card step-hidden" data-step="4">
-                    <span class="t-label">Pick up the apple</span>
-                    <div class="media-wrapper" data-view-s="static/s742.mp4" data-view-tr="static/tr742.mp4" data-view-r="static/r742.mp4" data-active-view="s">
-                        <video src="static/s742.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s742.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr742.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r742.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="7"><i class="fas fa-arrow-down"></i></div>
-
-                <div class="t-card step-hidden" data-step="7">
-                    <span class="t-label">Put into drawer</span>
-                    <div class="media-wrapper" data-view-s="static/s743.mp4" data-view-tr="static/tr743.mp4" data-view-r="static/r743.mp4" data-active-view="s">
-                        <video src="static/s743.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s743.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr743.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r743.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="step-arrow-icon step-hidden" data-step="10"><i class="fas fa-arrow-down"></i></div>
-
-                <div class="t-card fail step-hidden" data-step="10">
-                    <span class="t-label">Close drawer</span>
-                    <div class="media-wrapper" data-view-s="static/s744.mp4" data-view-tr="static/tr744.mp4" data-view-r="static/r744.mp4" data-active-view="s">
-                        <video src="static/s744.mp4" autoplay loop muted playsinline></video>
-                        <div class="side-toolbar">
-                            <div class="view-btn btn-blue active" onclick="changeMedia(this, null, 'static/s744.mp4', 's')"><i class="fas fa-globe"></i></div>
-                            <div class="view-btn btn-yellow" onclick="changeMedia(this, null, 'static/tr744.mp4', 'tr')"><i class="fas fa-camera"></i></div>
-                            <div class="view-btn btn-dark" onclick="changeMedia(this, null, 'static/r744.mp4', 'r')"><i class="fas fa-user"></i></div>
-                        </div>
-                    </div>
-                    <div class="status-badge"><i class="fas fa-times"></i></div>
-                </div>
-            </div>
-
+      </div>
+      <div class="t-card" data-step="3" data-node="3" hidden="">
+        <span class="t-label">Put into the holder</span>
+        <div class="media-wrapper" data-view-s="static/s722.mp4" data-view-tr="static/tr712.mp4" data-view-r="static/r712.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
         </div>
+      </div>
+      <div class="t-card" data-step="5" data-node="5" hidden="">
+        <span class="t-label">Pick up the tennis</span>
+        <div class="media-wrapper" data-view-s="static/s713.mp4" data-view-tr="static/tr713.mp4" data-view-r="static/r713.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card fail" data-step="8" data-node="8" hidden="">
+        <span class="t-label">Put into the holder</span>
+        <div class="media-wrapper" data-view-s="static/s714.mp4" data-view-tr="static/tr714.mp4" data-view-r="static/r714.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="t-card" data-step="11" data-node="11" hidden="">
+        <span class="t-label">Put on drawer</span>
+        <div class="media-wrapper" data-view-s="static/s724.mp4" data-view-tr="static/tr724.mp4" data-view-r="static/r724.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="12" data-node="12" hidden="">
+        <span class="t-label">Open drawer</span>
+        <div class="media-wrapper" data-view-s="static/s725.mp4" data-view-tr="static/tr725.mp4" data-view-r="static/r725.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="13" data-node="13" hidden="">
+        <span class="t-label">Pick up the tennis</span>
+        <div class="media-wrapper" data-view-s="static/s726.mp4" data-view-tr="static/tr726.mp4" data-view-r="static/r726.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="14" data-node="14" hidden="">
+        <span class="t-label">Put into the drawer</span>
+        <div class="media-wrapper" data-view-s="static/s727.mp4" data-view-tr="static/tr727.mp4" data-view-r="static/r727.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card success" data-step="15" data-node="15" hidden="">
+        <span class="t-label">Close drawer</span>
+        <div class="media-wrapper" data-view-s="static/s728.mp4" data-view-tr="static/tr728.mp4" data-view-r="static/r728.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-check"></i>
+        </div>
+      </div>
+      <div class="t-card" data-step="6" data-node="6" hidden="">
+        <span class="t-label">Open drawer</span>
+        <div class="media-wrapper" data-view-s="static/s733.mp4" data-view-tr="static/tr733.mp4" data-view-r="static/r733.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card fail" data-step="9" data-node="9" hidden="">
+        <span class="t-label">Pick up the tennis</span>
+        <div class="media-wrapper" data-view-s="static/s734.mp4" data-view-tr="static/tr734.mp4" data-view-r="static/r734.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="t-card" data-step="2" data-node="2" hidden="">
+        <span class="t-label">Open drawer</span>
+        <div class="media-wrapper" data-view-s="static/s741.mp4" data-view-tr="static/tr741.mp4" data-view-r="static/r741.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="4" data-node="4" hidden="">
+        <span class="t-label">Pick up the apple</span>
+        <div class="media-wrapper" data-view-s="static/s742.mp4" data-view-tr="static/tr742.mp4" data-view-r="static/r742.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card" data-step="7" data-node="7" hidden="">
+        <span class="t-label">Put into drawer</span>
+        <div class="media-wrapper" data-view-s="static/s743.mp4" data-view-tr="static/tr743.mp4" data-view-r="static/r743.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="t-card fail" data-step="10" data-node="10" hidden="">
+        <span class="t-label">Close drawer</span>
+        <div class="media-wrapper" data-view-s="static/s744.mp4" data-view-tr="static/tr744.mp4" data-view-r="static/r744.mp4" data-active-view="s">
+          <video loop muted playsinline preload="none"></video>
+          <div class="side-toolbar">
+            <button class="view-btn btn-blue active" type="button" data-select="s" aria-label="Simulator">
+              <i class="fas fa-globe"></i>
+            </button>
+            <button class="view-btn btn-yellow" type="button" data-select="tr" aria-label="Real world">
+              <i class="fas fa-camera"></i>
+            </button>
+            <button class="view-btn btn-dark" type="button" data-select="r" aria-label="3rd view">
+              <i class="fas fa-user"></i>
+            </button>
+          </div>
+        </div>
+        <div class="status-badge">
+          <i class="fas fa-times"></i>
+        </div>
+      </div>
+      <div class="branch-tag" data-node="tag" hidden="" data-step="9">New Branch</div>
     </div>
-<script>
-    // 视图类型到类名的映射
-    const VIEW_CLASS_MAP = {
-        's': 'btn-blue',
-        'tr': 'btn-yellow',
-        'r': 'btn-dark'
-    };
-
-    /**
-     * 切换媒体 (图片/视频)
-     * @param {HTMLElement} btnElement - 被点击的按钮元素
-     * @param {string} imageSource - 图片源路径 (Initial State 使用)
-     * @param {string} videoSource - 视频源路径 (步骤卡片使用)
-     * @param {string} viewType - 视图类型 ('s', 'tr', 'r')
-     */
-    function changeMedia(btnElement, imageSource, videoSource, viewType) {
-        const wrapper = btnElement.closest('.media-wrapper');
-        const img = wrapper.querySelector('img');
-        const video = wrapper.querySelector('video');
-        
-        // 更新当前活动的视图类型
-        wrapper.setAttribute('data-active-view', viewType);
-
-        if (img) {
-            // 处理 Initial State (图片)
-            img.src = imageSource;
-        } else if (video) {
-            // 处理步骤卡片 (视频)
-            if (!video.src.includes(videoSource)) {
-                video.src = videoSource;
-                // 重载并播放，确保从头开始
-                video.load();
-                video.play();
-            }
-        }
-
-        // 切换按钮的激活状态
-        const allBtns = btnElement.parentElement.querySelectorAll('.view-btn');
-        allBtns.forEach(btn => btn.classList.remove('active'));
-        btnElement.classList.add('active');
-    }
-
-    /**
-     * 全局切换视图
-     * @param {HTMLElement} globalBtn - 被点击的全局按钮元素
-     * @param {string} viewType - 要切换到的视图类型 ('s', 'tr', 'r')
-     */
-    function globalChangeView(globalBtn, viewType) {
-        // 1. 切换全局按钮的激活状态
-        const controlsContainer = globalBtn.closest('.global-view-controls');
-        const allGlobalBtns = controlsContainer.querySelectorAll('.view-btn');
-        allGlobalBtns.forEach(btn => btn.classList.remove('active'));
-        globalBtn.classList.add('active');
-
-        // 2. 找到当前 Task 容器
-        const taskContainer = globalBtn.closest('.task-tree-container');
-        
-        // 3. 找到该 Task 内所有 media-wrapper
-        const mediaWrappers = taskContainer.querySelectorAll('.media-wrapper');
-
-        mediaWrappers.forEach(wrapper => {
-            const img = wrapper.querySelector('img');
-            const video = wrapper.querySelector('video');
-            const sideToolbar = wrapper.querySelector('.side-toolbar');
-            
-            // 更新活动的视图类型
-            wrapper.setAttribute('data-active-view', viewType);
-            
-            // 切换侧边栏按钮的激活状态
-            if (sideToolbar) {
-                const allSideBtns = sideToolbar.querySelectorAll('.view-btn');
-                allSideBtns.forEach(sideBtn => {
-                    sideBtn.classList.remove('active');
-                    // 找到与全局按钮类型匹配的侧边栏按钮并激活
-                    if (sideBtn.classList.contains(VIEW_CLASS_MAP[viewType])) {
-                        sideBtn.classList.add('active');
-                    }
-                });
-            }
-
-
-            if (img) {
-                // 处理 Initial State (图片)
-                // 假设 Initial State 的图片命名遵循 's1.png', 'tr1.png', 'r1.png'
-                // 需要从原始 src 提取文件名，并替换视图前缀
-                const currentSrc = img.src;
-                // 查找文件名中的前缀 s/tr/r
-                const match = currentSrc.match(/static\/(s|tr|r)(\d+)\.png/);
-                if (match) {
-                    const numberPart = match[2];
-                    const newSrc = `static/${viewType}${numberPart}.png`;
-                    img.src = newSrc;
-                }
-
-            } else if (video) {
-                // 处理步骤卡片 (视频)
-                // 从 data 属性获取视频路径
-                const newVideoSource = wrapper.getAttribute(`data-view-${viewType}`);
-                if (newVideoSource) {
-                    video.src = newVideoSource;
-                    // 重载并播放，确保从头开始
-                    video.load();
-                    video.play();
-                }
-            }
-        });
-    }
-
-    // --- 步骤逐步显示逻辑 (支持多个 Task 独立控制) ---
-    function revealNextStep(btn) {
-        // 找到当前按钮所属的 Task 容器
-        const container = btn.closest('.task-tree-container');
-        
-        // 读取当前进度
-        let currentStep = parseInt(container.getAttribute('data-current-step') || 0);
-        const maxSteps = parseInt(container.getAttribute('data-max-steps') || 4);
-
-        if (currentStep >= maxSteps) {
-            // 重置逻辑
-            resetSteps(container, btn);
-            return;
-        }
-
-        currentStep++;
-        container.setAttribute('data-current-step', currentStep);
-
-        // 查找该容器内所有属于当前步骤的元素
-        const elements = container.querySelectorAll(`.step-hidden[data-step="${currentStep}"]`);
-        
-        elements.forEach(el => {
-            const delayTime = el.getAttribute('data-delay') || 0;
-            if (delayTime > 0) {
-                setTimeout(() => {
-                    el.classList.add('step-visible');
-                }, delayTime);
-            } else {
-                el.classList.add('step-visible');
-            }
-        });
-
-        // 如果达到最大步数，将按钮变为"重置"图标
-        if (currentStep === maxSteps) {
-            btn.innerHTML = '<i class="fas fa-redo"></i>';
-            btn.style.paddingLeft = "0";
-        }
-    }
-
-    function resetSteps(container, btn) {
-        // 重置计数
-        container.setAttribute('data-current-step', 0);
-        
-        // 隐藏所有 hidden 元素
-        const allHidden = container.querySelectorAll('.step-hidden');
-        allHidden.forEach(el => {
-            el.classList.remove('step-visible');
-        });
-        
-        // 恢复按钮图标
-        btn.innerHTML = '<i class="fas fa-play"></i>';
-        btn.style.paddingLeft = "5px";
-    }
-
-    // 初始化时将原来的 changeImage/changeVideo 函数合并和替换
-    // 确保 Initial State 的 media-wrapper 具有 data-active-view 属性
-    // 并将所有 changeImage/changeVideo 调用替换为 changeMedia，
-    // 同时为视频卡片的 media-wrapper 添加 data-view-s, data-view-tr, data-view-r 属性以便全局切换调用。
-
-    /* ========================================= */
-/* 动态绘制虚线连接逻辑 (Task 4, 5, 6)      */
-/* ========================================= */
-
-    function drawDynamicLines() {
-        // 定义需要绘制的任务配置
-        const connections = [
-            {
-                taskId: 'task4',
-                startId: 't4-fail-node',
-                endId: 't4-target-branch',
-                pathId: 'path-t4',
-                type: 'center-align' // Task 4: 对齐到容器中心(Initial State位置)
-            },
-            {
-                taskId: 'task5',
-                startId: 't5-fail-node',
-                endId: 't5-target-branch',
-                pathId: 'path-t5',
-                type: 'average-align' // Task 5: 对齐到两者中间
-            },
-            {
-                taskId: 'task6',
-                startId: 't6-fail-node',
-                endId: 't6-target-branch',
-                pathId: 'path-t6',
-                type: 'center-align' // Task 6: 同 Task 4
-            }
-        ];
-    
-        connections.forEach(conf => {
-            const taskContainer = document.getElementById(conf.taskId);
-            const startEl = document.getElementById(conf.startId);
-            const endEl = document.getElementById(conf.endId);
-            const pathEl = document.getElementById(conf.pathId);
-            
-            // 确保所有元素都存在，否则跳过
-            if (!taskContainer || !startEl || !endEl || !pathEl) return;
-            
-            // 获取 SVG 容器 (它是 .branches-container 的子元素，且是 absolute full size)
-            const svgContainer = pathEl.closest('svg');
-            const svgRect = svgContainer.getBoundingClientRect();
-            
-            const startRect = startEl.getBoundingClientRect();
-            const endRect = endEl.getBoundingClientRect();
-    
-            // 1. 计算相对于 SVG 容器的坐标
-            
-            // 起点：红色方框底部中心
-            const startX = (startRect.left + startRect.width / 2) - svgRect.left;
-            const startY = startRect.bottom - svgRect.top;
-    
-            // 终点：New Branch 标签的左侧中心
-            const endX = endRect.left - svgRect.left - 5; // 减5px给箭头留点空隙
-            const endY = (endRect.top + endRect.height / 2) - svgRect.top;
-    
-            // 2. 计算中间转折点的 X 坐标
-            let turnX = 0;
-            
-            if (conf.type === 'center-align') {
-                // Task 4 & 6: 对齐 Initial State (即 Task 容器的中轴线)
-                // 简单起见，使用 SVG 容器宽度的一半，因为 branches-container 是居中的
-                turnX = svgRect.width / 2;
-            } else if (conf.type === 'average-align') {
-                // Task 5: 对齐起点和终点的平均 X 值
-                turnX = (startX + endX) / 2;
-            }
-    
-            // 下移距离 (从红框底部向下延伸多少)
-            const downDistance = 35;
-    
-            // 3. 构建 Path 字符串
-            // 逻辑：M(起点) -> 下移 -> 水平移动到中轴 -> 上移到终点高度 -> 水平移动到终点
-            
-            let d = `M ${startX} ${startY}`;
-            d += ` L ${startX} ${startY + downDistance}`; // 向下
-            d += ` L ${turnX} ${startY + downDistance}`;  // 向右(或左)到中轴
-            d += ` L ${turnX} ${endY}`;                   // 向上到终点高度
-            d += ` L ${endX} ${endY}`;                    // 向右连到终点
-    
-            pathEl.setAttribute('d', d);
-        });
-    }
-    
-    // 页面加载完成后绘制
-    window.addEventListener('load', drawDynamicLines);
-    // 窗口大小改变时重绘 (响应式)
-    window.addEventListener('resize', drawDynamicLines);
-    // 如果有图片加载导致布局变化，建议延迟再画一次
-    setTimeout(drawDynamicLines, 1000);
-    
-</script>
-
+  </div>
+</div>
+<script src="tree.js"></script>
 <section id="citation" style="margin-top: 40px;">
     <h3>Citation</h3>
     <pre style="
@@ -2503,16 +1501,17 @@
         overflow-x: auto;
         font-size: 14px;
         border: 1px solid #ddd;">
-  @misc{xu2025embodiedtreethoughtsdeliberate,
-        title={Embodied Tree of Thoughts: Deliberate Manipulation Planning with Embodied World Model}, 
-        author={Wenjiang Xu and Cindy Wang and Rui Fang and Mingkang Zhang and Lusong Li and Jing Xu and Jiayuan Gu and Zecui Zeng and Rui Chen},
-        year={2025},
-        eprint={2512.08188},
-        archivePrefix={arXiv},
-        primaryClass={cs.RO},
-        url={https://arxiv.org/abs/2512.08188},
-  }
-    </pre>
+  @article{xu2026embodied,
+  title   = {Embodied Tree of Thoughts: Deliberate Manipulation Planning With Embodied World Model},
+  author  = {Xu, Wenjiang and Zhang, Mingkang and Wang, Cindy and Fang, Rui and Li, Lusong and Xu, Jing and Gu, Jiayuan and Zeng, Zecui and Chen, Rui},
+  journal = {IEEE Robotics and Automation Letters},
+  year    = {2026},
+  volume  = {11},
+  number  = {9},
+  pages   = {10807--10814},
+  doi     = {10.1109/LRA.2026.3716133}
+}
+</pre>
   </section>
 
   
